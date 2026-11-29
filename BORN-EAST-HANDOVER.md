@@ -1,5 +1,6 @@
 # Born East Solutions: handover notes for whoever continues the website
 
+(Kept at the repo root on purpose so it is not published with the site.)
 Last updated: 29 Nov 2026. No keys or passwords are stored here, and none may ever be added to this repo.
 
 ## Who and what
