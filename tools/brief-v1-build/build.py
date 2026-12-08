@@ -4,7 +4,7 @@ Copy is taken word for word from the brief. Run: python3 build.py"""
 import os, re, html as H
 from content import ICON, ARROW, BOOK
 OUT = '/workspace/KSquad/born-east/'
-V = 'b2'
+V = 'c1'
 
 def q(s):
     """typographic apostrophes/quotes only, no wording changes"""
@@ -30,8 +30,8 @@ NAV = [('index.html', 'Home', 'หน้าแรก', 'home'), ('svc', 'Service
 SVC = [('people.html', 'People', 'HR &amp; Employment Support', 'people'),
        ('process.html', 'Process', 'Food Safety &amp; Systems', 'process'),
        ('profit.html', 'Profit', 'Operations &amp; Customer Growth', 'profit')]
-FONTS = ('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;'
-         'family=Noto+Sans+Thai:wght@400;500;600;700&amp;display=swap')
+FONTS = ('https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,300;6..72,400;6..72,500&amp;'
+         'family=Inter:wght@400;500;600&amp;family=Noto+Sans+Thai:wght@400;500;600&amp;display=swap')
 
 def header(cur):
     items = []
