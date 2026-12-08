@@ -1,2 +1,11 @@
-/pricing /contact 301
-/pricing.html /contact 301
+# Old pages -> new pages (Website Update Brief v1)
+/people-employment /people 301
+/people-employment.html /people 301
+/food-safety /process 301
+/food-safety.html /process 301
+/business-planning /profit 301
+/business-planning.html /profit 301
+/customer-experience /profit 301
+/customer-experience.html /profit 301
+/pricing /packages 301
+/pricing.html /packages 301
