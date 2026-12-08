@@ -4,7 +4,7 @@ Copy is taken word for word from the brief. Run: python3 build.py"""
 import os, re, html as H
 from content import ICON, ARROW, BOOK
 OUT = '/workspace/KSquad/born-east/'
-V = 'b1'
+V = 'b2'
 
 def q(s):
     """typographic apostrophes/quotes only, no wording changes"""
@@ -30,8 +30,8 @@ NAV = [('index.html', 'Home', 'หน้าแรก', 'home'), ('svc', 'Service
 SVC = [('people.html', 'People', 'HR &amp; Employment Support', 'people'),
        ('process.html', 'Process', 'Food Safety &amp; Systems', 'process'),
        ('profit.html', 'Profit', 'Operations &amp; Customer Growth', 'profit')]
-FONTS = ('https://fonts.googleapis.com/css2?family=Prompt:wght@500;600&amp;'
-         'family=Anuphan:wght@400;500;600&amp;display=swap')
+FONTS = ('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;'
+         'family=Noto+Sans+Thai:wght@400;500;600;700&amp;display=swap')
 
 def header(cur):
     items = []
@@ -107,8 +107,9 @@ def page(slug, cur, title, desc, body_en, body_th=None, title_th=None, desc_th=N
     return doc
 
 # ---------- shared blocks ----------
-def photo_slot(label, cls=''):
-    return f'<figure class="photo-slot {cls}" role="img" aria-label="{H.escape(label)}"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="1.5"/><circle cx="12" cy="12" r="3.2"/><path d="M8 5l1.4-2h5.2L16 5"/></svg><figcaption>{H.escape(label)}</figcaption></figure>'
+def photo_slot(cls=''):
+    # Gayle's real photo, the same file the live About page uses (img/team/gayle-v3.jpg)
+    return f'<figure class="gayle-photo {cls}"><img src="img/team/gayle-v3.jpg" alt="Gayle Kevalin, Founder of Born East Solutions" width="800" height="1197"></figure>'
 
 def svc_hero(key, label, headline, intro):
     return f'''<section class="hero hero-svc"><div class="wrap">
@@ -152,7 +153,7 @@ why = [('No salaries or recruitment.', 'You only pay for the support you use.'),
 why_html = ''.join(f'<li><strong>{a}</strong> {b}</li>' for a, b in why)
 
 home_en = f'''<section class="hero hero-home"><div class="wrap">
-<p class="brandline" aria-label="People, Process, Profit"><span>PEOPLE</span><i aria-hidden="true">·</i><span>PROCESS</span><i aria-hidden="true">·</i><span>PROFIT</span></p>
+<p class="brandline" aria-label="People, Process, Profit"><span>PEOPLE</span><i aria-hidden="true">·</i><span>PROCESS</span><i class="dot2" aria-hidden="true">·</i><span>PROFIT</span></p>
 <h1>Outsourced HR, food safety and operations support for independent restaurants, cafés and pubs.</h1>
 <p class="lead">You don’t need a full HR, food safety or operations team. You need the right support when it matters, from someone who has worked in hospitality for 15 years.</p>
 <div class="ctas">{book_btn(th_too=False)}{btn('See our services', '#what-we-do', 'outline')}</div>
@@ -165,7 +166,7 @@ home_en = f'''<section class="hero hero-home"><div class="wrap">
 <section class="sec"><div class="wrap split"><h2>Sound familiar?</h2><div><ul class="probs">{prob_html}</ul>
 <div class="ctas">{btn('Talk it through: free 20-minute call', BOOK)}</div></div></div></section>
 <section class="sec sec-alt"><div class="wrap"><h2 class="h-wide">Simple from the first call</h2><ol class="steps">{steps_html}</ol></div></section>
-<section class="sec"><div class="wrap teaser">{photo_slot('Photo of Gayle (to be supplied)')}
+<section class="sec"><div class="wrap teaser">{photo_slot()}
 <div><p class="lead">Hi, I’m Gayle. I spent 13 years helping Rosa’s Thai grow from 4 restaurants to more than 45, working closely with operations teams and managers on HR, compliance and new openings. Now I bring that experience to independent hospitality businesses.</p>
 {btn('Read my story', 'about.html', 'outline')}</div></div></section>
 <!-- Testimonials section goes here (between About teaser and Closing) once client quotes are available. Not shown while empty. -->
@@ -179,7 +180,7 @@ th_secs = [
 th_names = {'people': 'PEOPLE', 'process': 'PROCESS', 'profit': 'PROFIT'}
 th_html = ''.join(f'<li class="pillar"><p class="pillar-tag">{ICON[k]}<span lang="en">{th_names[k]}</span></p><h3><a href="{u}">{h}{ARROW}</a></h3><p>{p}</p></li>' for k, u, h, p in th_secs)
 home_th = f'''<section class="hero hero-home"><div class="wrap">
-<p class="brandline" lang="en" aria-label="People, Process, Profit"><span>PEOPLE</span><i aria-hidden="true">·</i><span>PROCESS</span><i aria-hidden="true">·</i><span>PROFIT</span></p>
+<p class="brandline" lang="en" aria-label="People, Process, Profit"><span>PEOPLE</span><i aria-hidden="true">·</i><span>PROCESS</span><i class="dot2" aria-hidden="true">·</i><span>PROFIT</span></p>
 <h1>ผู้ช่วยร้านอาหารไทยในอังกฤษ ดูแลคะแนนสุขอนามัย และเรื่องพนักงานให้ถูกต้อง</h1>
 <p class="lead">ไม่ต้องจ้างทีม HR หรือผู้ดูแลมาตรฐานอาหารเอง เรามีประสบการณ์ในวงการร้านอาหารกว่า 15 ปี คุยภาษาไทยได้ เอกสารภาษาอังกฤษถูกต้องครบ</p>
 <div class="ctas">{btn('ปรึกษาฟรี 20 นาที', BOOK)}</div>
@@ -304,7 +305,7 @@ hl_html = ''.join(f'<li><strong>{a}</strong><span>{b}</span></li>' for a, b in h
 def ul(items): return '<ul class="ticks">' + ''.join(f'<li>{i}</li>' for i in items) + '</ul>'
 about_en = f'''<section class="hero hero-about"><div class="wrap about-top">
 <div><h1>Hi, I’m Gayle Kevalin.</h1><p class="lead lead-strong">Founder of Born East Solutions</p></div>
-{photo_slot('Professional photo of Gayle (to be supplied)', 'tall')}</div></section>
+{photo_slot('tall')}</div></section>
 <section class="hl-sec"><div class="wrap"><ul class="highlights">{hl_html}</ul></div></section>
 <section class="sec"><div class="wrap split"><h2>My story</h2><div class="prose">
 <p>I’ve spent more than 15 years in UK hospitality. For 13 of them I was at Rosa’s Thai, which I joined in 2013 when it had four restaurants. I helped it grow to more than 45 across the UK, and by the time I left I was leading HR.</p>
@@ -323,7 +324,7 @@ about_en = f'''<section class="hero hero-about"><div class="wrap about-top">
 <section class="closing"><div class="wrap closing-in"><div><h2>What’s worrying you about your business right now?</h2><p>Tell me in a free 20-minute call, with no obligation.</p></div><div>{btn('Book a free 20-minute call', BOOK)}</div></div></section>'''
 about_th = f'''<section class="hero hero-about"><div class="wrap about-top">
 <div><h1>สวัสดีค่ะ ดิฉัน Gayle Kevalin ผู้ก่อตั้ง Born East Solutions</h1></div>
-{photo_slot('รูปถ่ายของ Gayle (รอรูปจริง)', 'tall')}</div></section>
+{photo_slot('tall')}</div></section>
 <section class="sec"><div class="wrap split"><span></span><div class="prose">
 <p>ดิฉันอยู่ในวงการร้านอาหารในอังกฤษมากว่า 15 ปี ร่วมงานกับ Rosa’s Thai ตั้งแต่ปี 2013 ตอนที่มีเพียง 4 สาขา และมีส่วนช่วยให้เติบโตจนมีมากกว่า 45 สาขาทั่วสหราชอาณาจักร</p>
 <p>ทำงานใกล้ชิดกับทีมปฏิบัติการและผู้จัดการร้านในสภาพแวดล้อมที่เร่งรีบ วางกลยุทธ์และงบประมาณด้านบุคลากรประจำปี สื่อสารกับผู้จัดการทุกเดือน ร่างนโยบายและคู่มือพนักงาน จัดการปัญหาพนักงานที่ซับซ้อน รวมถึงดูแลความปลอดภัยด้านอาหาร สุขภาพและความปลอดภัย ใบอนุญาต และการเปิดสาขาใหม่</p>
