@@ -10,9 +10,9 @@
   Cache-Control: no-cache, must-revalidate
 /food-safety
   Cache-Control: no-cache, must-revalidate
-/business-planning
+/profit
   Cache-Control: no-cache, must-revalidate
-/customer-experience
+/packages
   Cache-Control: no-cache, must-revalidate
 /how-we-work
   Cache-Control: no-cache, must-revalidate
