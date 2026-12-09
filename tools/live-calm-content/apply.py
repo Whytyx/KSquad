@@ -6,13 +6,13 @@ import re, json, subprocess, os, html as H
 ROOT = '/workspace/KSquad/'
 SITE = ROOT + 'born-east/'
 BASE = '09a997b'
-V = 'calm3'
+V = 'calm4'
 
 def orig(name):
     return subprocess.run(['git', '-C', ROOT, 'show', f'{BASE}:born-east/{name}'], capture_output=True, text=True, check=True).stdout
 
 FONT_OLD = 'family=Newsreader:ital,opsz,wght@0,6..72,300;0,6..72,400;0,6..72,500;1,6..72,400&amp;family=Inter:wght@400;500;600&amp;family=Noto+Sans+Thai:wght@400;500;600'
-FONT_NEW = 'family=Newsreader:ital,opsz,wght@0,6..72,500;0,6..72,600;0,6..72,700;1,6..72,500&amp;family=Inter:wght@400;500;600;700&amp;family=Noto+Sans+Thai:wght@400;500;600;700'
+FONT_NEW = 'family=Inter:wght@400;500;600;700&amp;family=Noto+Sans+Thai:wght@400;500;600;700'
 TH = {}   # new Thai strings: key -> text
 def k(key, th):
     TH[key] = th

@@ -1320,3 +1320,46 @@ html body footer.ftr{padding-bottom:36px}
 html body main>section:has(.form-g){background:var(--zone-b)}
 html body footer.ftr{background:#14261D!important;border-top:0}
 html body main .hero .hero-txt h1{margin-bottom:18px}
+
+/* =====================================================================
+   Round 3: one font family set for everything. Headings use Inter (English) and
+   Noto Sans Thai (Thai), the same as the body. No serif, no italic accents.
+   Moderate sizes, weight 500-600.
+   ===================================================================== */
+:root,html.lang-th{--serif:var(--sans)}
+html body,html body *,html.lang-th body,html.lang-th body *{font-family:var(--sans)!important;font-style:normal!important}
+html body :is(h1,h2,h3,h4,h5,h6){font-weight:600!important;letter-spacing:-.005em}
+html body main :is(h3,h4){font-size:1.15rem;line-height:1.35}
+html body main :is(h2,.cta-txt h2,.who h2.big,.sec h2,.ab2-h2){font-size:clamp(1.55rem,2.6vw,2.1rem)!important;line-height:1.25!important}
+html body main .hero.hero.hero.hero .hero-txt h1,html body main h1.ab2-h1{font-size:clamp(1.9rem,3.4vw,2.6rem)!important;line-height:1.2!important}
+
+/* home hero: the PEOPLE PROCESS PROFIT line keeps its role as a big label, but is smaller and lighter than before */
+.brandline,html.lang-th body .brandline,html.lang-th body .brandline *{font-family:var(--sans)!important;font-weight:600!important;letter-spacing:.06em}
+.brandline{font-size:clamp(1.75rem,3.4vw,2.5rem);line-height:1.15;margin-bottom:22px}
+html body main .hero.hero-home.hero .hero-txt h1{font-size:clamp(1.3rem,2.2vw,1.75rem)!important;line-height:1.35!important;font-weight:500!important}
+
+html.lang-th body main :is(h1,h2,h3,h4){font-weight:600!important;letter-spacing:0}
+html.lang-th body main :is(h2,.cta-txt h2,.who h2.big,.sec h2){font-size:clamp(1.4rem,2.4vw,1.9rem)!important;line-height:1.5!important}
+html.lang-th body main .hero.hero.hero.hero .hero-txt h1,html.lang-th body main h1.ab2-h1{font-size:clamp(1.6rem,2.9vw,2.2rem)!important;line-height:1.5!important}
+
+.ab2-stat strong,.lead-quote,.probs .pq,.hl strong{font-family:var(--sans)!important;font-weight:600!important}
+.ab2-statement{font-weight:600}
+
+@media(max-width:700px){
+ .brandline{flex-direction:column;gap:2px;font-size:1.7rem;line-height:1.2;margin-bottom:18px}
+ .brandline i{display:none}
+}
+@media(max-width:620px){
+ html body main .hero.hero.hero.hero .hero-txt h1,html body main h1.ab2-h1{font-size:1.8rem!important}
+ html body main :is(h2,.cta-txt h2,.who h2.big,.sec h2,.ab2-h2){font-size:1.45rem!important}
+ html.lang-th body main .hero.hero.hero.hero .hero-txt h1,html.lang-th body main h1.ab2-h1{font-size:1.6rem!important}
+ html.lang-th body main :is(h2,.cta-txt h2,.who h2.big,.sec h2){font-size:1.35rem!important}
+ html body main .hero.hero-home.hero .hero-txt h1{font-size:1.3rem!important}
+}
+html body main :is(h1,h2,h3,h4,h5,h6){font-weight:600!important}
+html body main .brandline{font-size:clamp(2rem,3.9vw,2.9rem)!important;line-height:1.15!important;margin-bottom:22px}
+html body main .hero.hero-home.hero .hero-txt h1{font-size:clamp(1.35rem,2.2vw,1.8rem)!important;line-height:1.35!important;font-weight:500!important}
+@media(max-width:700px){
+ html body main .brandline{flex-direction:row;flex-wrap:wrap;gap:0 .35em;font-size:1.6rem!important;line-height:1.25!important}
+ html body main .brandline i{display:inline}
+}
