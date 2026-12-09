@@ -6,11 +6,13 @@ import re, json, subprocess, os, html as H
 ROOT = '/workspace/KSquad/'
 SITE = ROOT + 'born-east/'
 BASE = '09a997b'
-V = 'calm2'
+V = 'calm3'
 
 def orig(name):
     return subprocess.run(['git', '-C', ROOT, 'show', f'{BASE}:born-east/{name}'], capture_output=True, text=True, check=True).stdout
 
+FONT_OLD = 'family=Newsreader:ital,opsz,wght@0,6..72,300;0,6..72,400;0,6..72,500;1,6..72,400&amp;family=Inter:wght@400;500;600&amp;family=Noto+Sans+Thai:wght@400;500;600'
+FONT_NEW = 'family=Newsreader:ital,opsz,wght@0,6..72,500;0,6..72,600;0,6..72,700;1,6..72,500&amp;family=Inter:wght@400;500;600;700&amp;family=Noto+Sans+Thai:wght@400;500;600;700'
 TH = {}   # new Thai strings: key -> text
 def k(key, th):
     TH[key] = th
@@ -91,7 +93,7 @@ def shell(name, cur, main, title, desc, tkey=None, dkey=None, pfx='', canon=None
     h = re.sub(r'<footer class="ftr">.*?</footer>', lambda m: footer_html(pfx), h, count=1, flags=re.S)
     if main is not None:
         h = re.sub(r'<main>.*?</main>', lambda m: '<main>\n' + main + '\n</main>', h, count=1, flags=re.S)
-    h = h.replace('style.css?v=calm1', f'style.css?v={V}').replace('i18n.js?v=26', 'i18n.js?v=27')
+    h = h.replace('style.css?v=calm1', f'style.css?v={V}').replace('i18n.js?v=26', 'i18n.js?v=27').replace(FONT_OLD, FONT_NEW)
     if extra_js:
         h = h.replace('<script src="i18n.js', extra_js + '<script src="i18n.js', 1)
     if canon:
@@ -317,41 +319,61 @@ def packages():
     h = h.replace('https://borneastsolutions.com/how-we-work', 'https://borneastsolutions.com/packages')
     write('packages.html', h)
 
-# ================================================================== ABOUT
+# ================================================================== ABOUT (blocks: hero, highlight cards, story, experience cards, icon cards, education, CTA)
+def ico(d):
+    return f'<span class="ab2-ico" aria-hidden="true"><svg viewBox="0 0 24 24">{d}</svg></span>'
+IC = {
+ 'people': '<circle cx="9" cy="8" r="3.2"/><path d="M3.5 19.5c.6-3.3 2.8-5.2 5.5-5.2s4.9 1.9 5.5 5.2"/><circle cx="16.8" cy="9.2" r="2.5"/><path d="M15.9 14.4c2.5-.1 4.2 1.5 4.8 4.4"/>',
+ 'process': '<rect x="5" y="4.5" width="14" height="16" rx="1.6"/><path d="M9 4.5V3h6v1.5"/><path d="M8.6 12.6l2.3 2.3 4.6-4.8"/>',
+ 'events': '<rect x="4" y="5.5" width="16" height="14.5" rx="1.6"/><path d="M4 10h16M8.5 3.5v4M15.5 3.5v4"/>',
+ 'why': '<path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.5A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/>',
+ 'how': '<path d="M4 5.5h16v10.5H9.5L4 20z"/><path d="M8 10h8"/>',
+ 'edu': '<path d="M2.5 9.5L12 5l9.5 4.5L12 14z"/><path d="M6.5 11.5v4.5c1.5 1.6 3.4 2.5 5.5 2.5s4-.9 5.5-2.5v-4.5"/>',
+}
 def about():
     hl = [('15+ years', 'in UK hospitality'), ('4 to 45+', 'restaurants I helped a business grow through'),
           ('Multi-site', 'HR, operations &amp; compliance'), ('English &amp; Thai', 'support in your language')]
-    hl_h = ''.join(f'<li><strong>{a}</strong><span>{b}</span></li>' for a, b in hl)
-    def ul(items): return '<ul class="ph-list incl">' + ''.join(f'<li>{i}</li>' for i in items) + '</ul>'
-    th_story = '''<div class="th-only" lang="th">
-<p>ดิฉันอยู่ในวงการร้านอาหารในอังกฤษมากว่า 15 ปี ร่วมงานกับ Rosa’s Thai ตั้งแต่ปี 2013 ตอนที่มีเพียง 4 สาขา และมีส่วนช่วยให้เติบโตจนมีมากกว่า 45 สาขาทั่วสหราชอาณาจักร</p>
-<p>ทำงานใกล้ชิดกับทีมปฏิบัติการและผู้จัดการร้านในสภาพแวดล้อมที่เร่งรีบ วางกลยุทธ์และงบประมาณด้านบุคลากรประจำปี สื่อสารกับผู้จัดการทุกเดือน ร่างนโยบายและคู่มือพนักงาน จัดการปัญหาพนักงานที่ซับซ้อน รวมถึงดูแลความปลอดภัยด้านอาหาร สุขภาพและความปลอดภัย ใบอนุญาต และการเปิดสาขาใหม่</p>
-<p>ดิฉันเข้าใจดีว่าเจ้าของร้านอิสระต้องรับมือทุกอย่างเอง จึงก่อตั้ง Born East ขึ้นเพื่อให้ร้านอาหารไทยได้รับการดูแลแบบเดียวกับเครือร้านใหญ่ โดยไม่ต้องจ้างทีมเอง</p>
-<p class="strong-line">คุยภาษาไทยได้ เอกสารภาษาอังกฤษถูกต้องครบ</p>
-<p class="edu-line">การศึกษา: ปริญญาโท International Business, University of Greenwich (2010)</p></div>'''
-    m = f'''<section class="hero sub ab-hero"><div class="wrap hero-g"><div class="hero-txt"><h1 data-i18n="{k("bc_a_h1", "สวัสดีค่ะ ดิฉัน Gayle Kevalin ผู้ก่อตั้ง Born East Solutions")}">Hi, I’m Gayle Kevalin.</h1><div class="lead lead-multi en-only"><p>Founder of Born East Solutions</p></div></div></div></section>
+    hl_h = ''.join(f'<li class="ab2-card ab2-stat"><strong>{a}</strong><span>{b}</span></li>' for a, b in hl)
+    def ul(items): return '<ul class="ph-list incl1">' + ''.join(f'<li>{i}</li>' for i in items) + '</ul>'
+    th1 = 'ดิฉันอยู่ในวงการร้านอาหารในอังกฤษมากว่า 15 ปี ร่วมงานกับ Rosa’s Thai ตั้งแต่ปี 2013 ตอนที่มีเพียง 4 สาขา และมีส่วนช่วยให้เติบโตจนมีมากกว่า 45 สาขาทั่วสหราชอาณาจักร'
+    th2 = 'ทำงานใกล้ชิดกับทีมปฏิบัติการและผู้จัดการร้านในสภาพแวดล้อมที่เร่งรีบ วางกลยุทธ์และงบประมาณด้านบุคลากรประจำปี สื่อสารกับผู้จัดการทุกเดือน ร่างนโยบายและคู่มือพนักงาน จัดการปัญหาพนักงานที่ซับซ้อน รวมถึงดูแลความปลอดภัยด้านอาหาร สุขภาพและความปลอดภัย ใบอนุญาต และการเปิดสาขาใหม่'
+    th3 = 'ดิฉันเข้าใจดีว่าเจ้าของร้านอิสระต้องรับมือทุกอย่างเอง จึงก่อตั้ง Born East ขึ้นเพื่อให้ร้านอาหารไทยได้รับการดูแลแบบเดียวกับเครือร้านใหญ่ โดยไม่ต้องจ้างทีมเอง'
+    m = f"""<section class="sec z-a ab2-hero"><div class="wrap ab2-grid"><div class="ab2-txt">
+<span class="eyebrow" data-i18n="about">About</span>
+<h1 class="ab2-h1" data-i18n="{k("bc_a_h1", "สวัสดีค่ะ ดิฉัน Gayle Kevalin ผู้ก่อตั้ง Born East Solutions")}">Hi, I’m Gayle Kevalin.</h1>
+<p class="ab2-role en-only">Founder of Born East Solutions</p>
+<p class="lead en-only">I spent 13 years helping Rosa’s Thai grow from 4 restaurants to more than 45, working closely with operations teams and managers on HR, compliance and new openings.</p>
+<p class="lead th-only" lang="th">{th1}</p>
+<div class="ctas">{btn("Get in touch", "contact.html", "btn", "get_in_touch")}{hidden_call()}</div></div>
+<figure class="ab2-fig"><img src="img/team/gayle-v3.jpg" alt="Gayle Kevalin, Founder of Born East Solutions" width="800" height="1197" fetchpriority="high"></figure></div></section>
 
-<section class="sec ab-sec"><div class="wrap ab-intro"><figure class="ab-fig"><img src="img/team/gayle-v3.jpg" alt="Gayle Kevalin, Founder of Born East Solutions" width="800" height="1197" fetchpriority="high"></figure>
-<div class="ab-body"><ul class="hl en-only">{hl_h}</ul>
-<div class="en-only"><h2 class="h-s">My story</h2>
-<p>I’ve spent more than 15 years in UK hospitality. For 13 of them I was at Rosa’s Thai, which I joined in 2013 when it had four restaurants. I helped it grow to more than 45 across the UK, and by the time I left I was leading HR.</p>
-<p>I’ve worked side by side with operations teams and restaurant managers in a busy, fast-paced environment. That means I understand a restaurant from every side. I know what a kitchen feels like on a Saturday night, what an inspector looks for, and how to handle a difficult staff issue fairly while service keeps running.</p></div>
-{th_story}</div></div></section>
+<section class="sec z-f ab2-hl en-only"><div class="wrap"><ul class="ab2-cards4">{hl_h}</ul></div></section>
 
-<section class="sec sec-line en-only"><div class="wrap exp">
-<div><h2 class="h-s">My experience: People and HR</h2>{ul(['Set the yearly HR strategy and people budget', 'Ran monthly updates and briefings with the operations team and restaurant managers', 'Wrote and updated policies and handbooks', 'Handled complex staff issues, including grievances, disciplinaries and investigations', 'Planned staffing levels, onboarding, payroll support and day-to-day people management across many sites', 'Led staff wellbeing and compliance projects', 'Coached managers so they could deal with people issues confidently themselves'])}</div>
-<div><h2 class="h-s">My experience: Operations and compliance</h2>{ul(['Helped open new restaurants: set-up, staffing, training and processes', 'Kept standards high in health and safety, food safety and licensing', 'Built induction programmes, training materials and service standards for front- and back-of-house teams', 'Helped roll out audits, online ordering systems and operational controls'])}
-<h2 class="h-s">My experience: Customers and events</h2><p>Before Rosa’s, I managed bookings and events for a London Thai restaurant group, from weddings to private dinners. I also handled customer enquiries and helped with social media.</p><p>I then spent 18 months supporting the managing director of another Thai restaurant business.</p></div>
-</div></section>
+<section class="sec z-a en-only"><div class="wrap ab2-split"><div><h2>My story</h2></div><div class="ab2-prose">
+<p class="ab2-big">I’ve spent more than 15 years in UK hospitality. For 13 of them I was at Rosa’s Thai, which I joined in 2013 when it had four restaurants. I helped it grow to more than 45 across the UK, and by the time I left I was leading HR.</p>
+<p>I’ve worked side by side with operations teams and restaurant managers in a busy, fast-paced environment. That means I understand a restaurant from every side. I know what a kitchen feels like on a Saturday night, what an inspector looks for, and how to handle a difficult staff issue fairly while service keeps running.</p></div></div></section>
 
-<section class="sec sec-line en-only"><div class="wrap split-i"><h2>Why I started Born East</h2><div class="prose"><p>Big chains have HR, compliance and operations teams. Independent restaurants usually have an owner doing everything at once.</p>
-<p>I’ve seen what the right support makes possible: calmer teams, fewer problems, and businesses that can grow with confidence. I started Born East Solutions in November 2026 to bring that support to independent restaurants, cafés and pubs, without the cost of a full department.</p></div></div></section>
+<section class="sec z-b en-only"><div class="wrap"><h2 class="ab2-h2">My experience</h2><div class="ab2-cards3">
+<div class="ab2-card">{ico(IC["people"])}<h3>People and HR</h3>{ul(['Set the yearly HR strategy and people budget', 'Ran monthly updates and briefings with the operations team and restaurant managers', 'Wrote and updated policies and handbooks', 'Handled complex staff issues, including grievances, disciplinaries and investigations', 'Planned staffing levels, onboarding, payroll support and day-to-day people management across many sites', 'Led staff wellbeing and compliance projects', 'Coached managers so they could deal with people issues confidently themselves'])}</div>
+<div class="ab2-card">{ico(IC["process"])}<h3>Operations and compliance</h3>{ul(['Helped open new restaurants: set-up, staffing, training and processes', 'Kept standards high in health and safety, food safety and licensing', 'Built induction programmes, training materials and service standards for front- and back-of-house teams', 'Helped roll out audits, online ordering systems and operational controls'])}</div>
+<div class="ab2-card">{ico(IC["events"])}<h3>Customers and events</h3><p>Before Rosa’s, I managed bookings and events for a London Thai restaurant group, from weddings to private dinners. I also handled customer enquiries and helped with social media.</p><p>I then spent 18 months supporting the managing director of another Thai restaurant business.</p></div>
+</div></div></section>
 
-<section class="sec sec-line en-only"><div class="wrap split-i"><h2>How I work</h2><div class="prose"><p>Understand first, then work together. I’ll take time to learn how your business really runs before suggesting anything. You’ll get practical advice you can actually use, not a 50-page report. We can talk in English or Thai, and all your paperwork will be done properly in English.</p></div></div></section>
+<section class="sec z-a en-only"><div class="wrap"><div class="ab2-cards2">
+<div class="ab2-card ab2-card-lg">{ico(IC["why"])}<h3>Why I started Born East</h3><p>Big chains have HR, compliance and operations teams. Independent restaurants usually have an owner doing everything at once.</p>
+<p>I’ve seen what the right support makes possible: calmer teams, fewer problems, and businesses that can grow with confidence. I started Born East Solutions in November 2026 to bring that support to independent restaurants, cafés and pubs, without the cost of a full department.</p></div>
+<div class="ab2-card ab2-card-lg">{ico(IC["how"])}<h3>How I work</h3><p>Understand first, then work together. I’ll take time to learn how your business really runs before suggesting anything. You’ll get practical advice you can actually use, not a 50-page report. We can talk in English or Thai, and all your paperwork will be done properly in English.</p></div>
+</div></div></section>
 
-<section class="sec sec-line en-only"><div class="wrap split-i"><h2>Education</h2><div class="prose"><p>MA International Business, University of Greenwich (2010)</p></div></div></section>
+<section class="sec z-b en-only"><div class="wrap"><div class="ab2-card ab2-edu">{ico(IC["edu"])}<div><h3>Education</h3><p>MA International Business, University of Greenwich (2010)</p></div></div></div></section>
 
-{closing("What’s worrying you about your business right now?", "Tell me in a free 20-minute call, with no obligation.", th=(k("bc_h_cta", "คุยภาษาไทยได้ ปรึกษาฟรี 20 นาที"), None))}'''
+<section class="sec z-b th-only"><div class="wrap"><div class="ab2-cards2" lang="th">
+<div class="ab2-card ab2-card-lg">{ico(IC["people"])}<p>{th2}</p></div>
+<div class="ab2-card ab2-card-lg">{ico(IC["why"])}<p>{th3}</p></div></div></div></section>
+<section class="sec z-f th-only"><div class="wrap"><p class="ab2-statement" lang="th">คุยภาษาไทยได้ เอกสารภาษาอังกฤษถูกต้องครบ</p></div></section>
+<section class="sec z-a th-only"><div class="wrap"><div class="ab2-card ab2-edu" lang="th">{ico(IC["edu"])}<div><p>การศึกษา: ปริญญาโท International Business, University of Greenwich (2010)</p></div></div></div></section>
+
+{closing("What’s worrying you about your business right now?", "Tell me in a free 20-minute call, with no obligation.", th=(k("bc_h_cta", "คุยภาษาไทยได้ ปรึกษาฟรี 20 นาที"), None))}"""
     write('about.html', shell('about.html', 'about', m,
         'About Gayle Kevalin: Hospitality HR, Food Safety & Operations in London | Born East Solutions',
         'Gayle Kevalin has 15+ years in UK hospitality, including 13 years at Rosa’s Thai. She now gives independent London restaurants outsourced HR, food safety and operations support.',
@@ -376,12 +398,12 @@ def other():
         h = orig(f)
         h = re.sub(r'<nav class="nav" id="nav">.*?(?=<div aria-label="Language / ภาษา" class="lang lang-nav")', lambda m: nav_html(''), h, count=1, flags=re.S)
         h = re.sub(r'<footer class="ftr">.*?</footer>', lambda m: footer_html(), h, count=1, flags=re.S)
-        h = h.replace('style.css?v=calm1', f'style.css?v={V}').replace('i18n.js?v=26', 'i18n.js?v=27')
+        h = h.replace('style.css?v=calm1', f'style.css?v={V}').replace('i18n.js?v=26', 'i18n.js?v=27').replace(FONT_OLD, FONT_NEW)
         write(f, h)
     h = orig('404.html')
     h = re.sub(r'<nav class="nav" id="nav">.*?(?=<div aria-label="Language / ภาษา" class="lang lang-nav")', lambda m: nav_html('', '/'), h, count=1, flags=re.S)
     h = re.sub(r'<footer class="ftr">.*?</footer>', lambda m: footer_html('/'), h, count=1, flags=re.S)
-    h = h.replace('style.css?v=calm1', f'style.css?v={V}').replace('i18n.js?v=26', 'i18n.js?v=27')
+    h = h.replace('style.css?v=calm1', f'style.css?v={V}').replace('i18n.js?v=26', 'i18n.js?v=27').replace(FONT_OLD, FONT_NEW)
     write('404.html', h)
 
 # ------------------------------------------------------------------ site files
