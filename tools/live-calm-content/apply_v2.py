@@ -7,7 +7,7 @@ import re, os, json, html as H
 import apply as A
 from apply import k, ARR, ICON, write, orig
 
-A.V = V = 'v2a'
+A.V = V = 'v3a'
 TH = A.TH
 SITE = A.SITE
 PH = lambda t: f'<span class="ph">{t}</span>'
@@ -34,11 +34,11 @@ def footer_html(pfx=''):
     svc = ''.join(f'<a href="{pfx}{h}">{p}</a>' for h, p in (('people-employment.html', 'People'), ('food-safety.html', 'Process'), ('profit.html', 'Profit')))
     return (f'<footer class="ftr"><div class="wrap ftr-g"><div>{logo}'
         f'<p data-i18n="{k("b2_ft_line", "Born East Solutions · บริการ HR ความปลอดภัยด้านอาหาร และงานปฏิบัติการ สำหรับร้านอาหารอิสระ")}">Born East Solutions · Outsourced HR, food safety and operations support for independent hospitality</p>'
-        f'<p class="ftr-contact"><a href="mailto:hello@borneastsolutions.com">hello@borneastsolutions.com</a> · {PH("[phone]")} · London, UK</p></div>'
+        f'<p class="ftr-contact"><a href="mailto:hello@borneastsolutions.com">hello@borneastsolutions.com</a><br>London, UK</p></div>'
         f'<div><h4 data-i18n="services_2">Services</h4>{svc}</div>'
         f'<div><h4 data-i18n="company">Company</h4><a data-i18n="how_we_work" href="{pfx}how-we-work.html">How We Work</a><a data-i18n="bc_nav_packages" href="{pfx}packages.html">Packages</a>'
         f'<a data-i18n="about" href="{pfx}about.html">About</a><a data-i18n="contact" href="{pfx}contact.html">Contact</a>'
-        f'<a data-i18n="privacy_notice" href="{pfx}privacy.html">Privacy Notice</a>{PH("[LinkedIn]")}</div></div>'
+        f'<a data-i18n="privacy_notice" href="{pfx}privacy.html">Privacy Notice</a><a href="https://www.linkedin.com/in/kevalin-kitiyanuphap-85b54170" target="_blank" rel="noopener">LinkedIn</a></div></div>'
         f'<div class="wrap ftr-b">© 2026 Born East Solutions.</div>'
         f'<div class="wrap"><p class="ftr-legal" data-i18n="{k("b2_ft_legal", "Born East Solutions เป็นชื่อทางการค้าของ Kevalin Kitiyanuphap เราให้บริการด้าน HR และการปฏิบัติตามกฎระเบียบ ไม่ใช่คำปรึกษาทางกฎหมาย เราไม่ใช่ทนายความ และไม่ให้คำปรึกษาเรื่องวีซ่าหรือการตรวจคนเข้าเมือง")}">Born East Solutions is a trading name of Kevalin Kitiyanuphap. We provide HR and compliance support, not legal advice. We are not solicitors, and we do not give immigration or visa advice.</p>'
         f'<p class="ftr-legal">{PH("[ICO registration number, once registered]")}</p></div></footer>')
@@ -107,7 +107,6 @@ def hbars(rows, unit_fmt, maxv):
 def faq():
     qa = [('Who is this for?', 'Independent restaurants, cafés and pubs that need HR, food safety or operations support without an in-house department.'),
           ('Are you a solicitor?', 'No. We provide hands-on HR and compliance support. If a matter needs formal legal advice or representation, we tell you early and work alongside your solicitor.'),
-          ('Do you give visa or immigration advice?', 'No. We help you keep right-to-work records in order. For visa questions we refer you to an IAA-registered adviser.'),
           ('Is the first call free?', 'Yes. The first call is 20 minutes, free and with no obligation.'),
           ('Can we talk in Thai?', 'Yes. We work in English or Thai, and all paperwork is provided in English.'),
           ('Do you cover my area?', 'Site visits across London are included. Further afield, travel is quoted.'),
@@ -155,11 +154,16 @@ def home():
         ch += (f'<li class="pillar pillar-{c}"><p class="pillar-tag" lang="en">{ICON[c]}<span>{lab}</span></p>'
                f'<h3 data-i18n="{k("b2_h_"+c+"_h", th_h)}">{h3}</h3><p data-i18n="{k("b2_h_"+c+"_p", th_p)}">{p}</p>'
                f'<div class="pl-links"><a class="pl-link" href="{url}"><span data-i18n="{k("bc_h_more", "ดูรายละเอียด")}">{link}</span> {ARR}</a></div></li>')
-    cmp_rows = [('Cost', 'Salaries, benefits, recruitment, training', 'Pay only for the support you use'),
-                ('Approach', 'One person’s experience', 'Multi-site experience, applied case by case'),
-                ('Flexibility', 'Fixed hours, long-term commitment', 'One-off project or ongoing monthly support'),
-                ('Language', 'English', 'English and Thai')]
-    tiles = ''.join(f'<li>{t}</li>' for t in ('No salaries or recruitment', 'Built on real hospitality experience', 'One-off project or monthly support', 'English and Thai'))
+    inh = [('The Financial Cost:', 'You carry the full fixed overhead: salary, employer National Insurance, pension contributions, recruitment fees, and ongoing training.'),
+           ('The Skill Gap:', 'One person rarely has deep, multi-site experience across HR, food safety compliance <em>and</em> daily operations. You still end up looking for outside help for specialized or complex issues.'),
+           ('Management Time:', 'You invest significant time managing, training, and supervising an internal employee rather than focusing on running your venue.')]
+    out = [('Cost-Effective Flexibility:', 'You pay only for what you use, whether a flexible monthly retainer or a one-off project fee. No recruitment costs, no holiday cover worries, and no wasted payroll.'),
+           ('Multi-Disciplinary Expertise:', 'You get 15+ years of hands-on, multi-site hospitality experience across <strong>People, Process, and Profit</strong> from day one.'),
+           ('Targeted Support:', 'Get specialist help exactly when you need it (such as handling a complex staff grievance, prepping for an EHO inspection, or reviewing wage costs), without bloating your fixed overheads.')]
+    li = lambda rows: ''.join(f'<li><strong>{a}</strong> {b}</li>' for a, b in rows)
+    cmp_cards = (f'<div class="cmp2"><div class="cmp2-card cmp2-in"><h3>Hiring In-House</h3><ul>{li(inh)}</ul></div>'
+                 f'<div class="cmp2-card cmp2-be"><h3>Outsourcing with Born East</h3><ul>{li(out)}</ul></div></div>')
+    tiles = ''.join(f'<li>{t}</li>' for t in ('Zero recruitment fees &amp; zero salary overheads', '15+ years of hands-on hospitality experience', 'Flexible: One-off projects or monthly support', 'Bilingual support (English &amp; Thai) for your team'))
     donut_segs = [('Food and drink', 30, '#4E7461'), ('Staff', 33, '#1F3A2E'), ('Overheads', 29, '#D9CFA8'), ('Profit', 8, '#A8842F')]
     off = 25; circ = ''
     for lab, v, col in donut_segs:
@@ -170,32 +174,33 @@ def home():
              f'<ul class="legend">{legend}</ul></div>')
     gbp = lambda v: '£' + f'{v:,.0f}'
     charts = f'''<div class="charts">
-<figure class="chart chart-wide"><h3>Where £1 of sales goes (pence, illustrative)</h3>{donut}
+<figure class="chart chart-wide"><p class="chart-tag" lang="en">Profit</p><h3>Small cost shifts create massive profit jumps</h3><p class="chart-sub">Where £1 of sales goes (pence, illustrative)</p>{donut}
 <p class="chart-msg">Small cost improvements have a big effect on profit. Save 1p on staff cost and profit moves from 8p to 9p, which is 12.5% more profit.</p>
 <figcaption>Illustrative example only. Actual cost splits vary by business.</figcaption></figure>
-<figure class="chart"><p class="chart-tag" lang="en">People</p><h3>Annual cost of staff turnover, team of 20 (£, illustrative)</h3>
+<figure class="chart"><p class="chart-tag" lang="en">People</p><h3>Stopping the revolving door of kitchen and front-of-house staff</h3><p class="chart-sub">Annual cost of staff turnover, team of 20 (£, illustrative)</p>
 {hbars([('Today: 12 leavers a year', 30000), ('Keep 3 more people: 9 leavers', 22500)], gbp, 30000)}
 <p class="chart-msg">A team of 20 with 60% turnover loses 12 people a year. Keeping just three more could save between £4,500 and £10,500 a year. The bars use a replacement cost of £2,500 per person, the midpoint of the £1,500 to £3,500 range for recruitment, training and lost productivity. Sources: intuitivestay and brik.</p>
 <figcaption>Illustrative example based on industry estimates. Not a Born East result.</figcaption></figure>
-<figure class="chart"><p class="chart-tag" lang="en">Process</p><h3>Civil penalty per illegal worker (£)</h3>
+<figure class="chart"><p class="chart-tag" lang="en">Process</p><h3>Compliance is always cheaper than a penalty</h3><p class="chart-sub">Civil penalty per illegal worker (£)</p>
 {hbars([('First breach', 45000), ('Repeat breach', 60000)], gbp, 60000)}
 <p class="chart-msg">Prevention costs far less than the penalty. Your hygiene rating is also public, on your door and online. Source: davidsonmorris.</p>
 <figcaption>Born East does not give visa or immigration advice. We help you keep your records in order.</figcaption></figure>
-<figure class="chart"><p class="chart-tag" lang="en">Profit</p><h3>Return from reducing kitchen food waste (per 1 invested, three years)</h3>
+<figure class="chart"><p class="chart-tag" lang="en">Profit</p><h3>Turning hidden kitchen waste into margin</h3><p class="chart-sub">Return from reducing kitchen food waste (per 1 invested, three years)</p>
 {hbars([('Invested', 1), ('Saved', 7)], lambda v: f'{v:g}', 7)}
 <p class="chart-msg">Restaurant research found a saving of about 7 for every 1 invested in reducing kitchen food waste, over three years. Source: wrap.</p>
 <p class="chart-msg">Labour example: on £15,000 weekly sales (£780,000 a year), every 1-point improvement in wage cost as a percentage of sales is worth £7,800 a year.</p>
 <figcaption>Research on restaurants in general. Not a Born East result.</figcaption></figure>
 </div>'''
-    need = [('People', 'people-employment.html', 'A senior-level grievance is formally raised', 'Legal, leadership and team-stability risk', 'A structured, documented process from first meeting to outcome'),
-            ('People', 'people-employment.html', 'Early-tenure attrition is rising', 'Recruitment cost and service inconsistency', 'Retention analysis, then a rebuilt onboarding programme'),
-            ('Process', 'food-safety.html', 'An inspection could come at any time', 'Public hygiene rating', 'Audit, records and a prioritised action plan'),
-            ('Profit', 'profit.html', 'Steady sales, narrowing margins', 'Waste and labour cost leakage', 'Review of where margin goes, then address the largest items first'),
-            ('Profit', 'profit.html', 'Guest feedback is going unanswered', 'Reputation and bookings', 'Consistent, professional review and enquiry management')]
-    need_h = ''.join(f'<li><a href="{u}"><span class="nd-tag" lang="en">{p}</span><span class="nd-c"><span class="nd-l">Business issue</span><strong>{a}</strong></span>'
-                     f'<span class="nd-c"><span class="nd-l">Exposure</span>{b}</span><span class="nd-c"><span class="nd-l">How we help</span>{c}</span><span class="nd-go">{ARR}</span></a></li>' for p, u, a, b, c in need)
+    need = [('People', 'people-employment.html', '“How could the new Employment Rights Act changes affect my business?”', 'Outdated contracts and compliance breaches.', 'We audit and update your terms to current law.'),
+            ('People', 'people-employment.html', '“How do I set fair pay bands so staff stop leaving?”', 'High turnover and constant recruitment costs.', 'We structure clear pay banding and progression paths.'),
+            ('Process', 'food-safety.html', '“Would we pass an EHO inspection if they walked in today?”', 'Dropped hygiene ratings and lost bookings.', 'Mock audits, fixed records, and inspection readiness.'),
+            ('People', 'people-employment.html', '“What do I do when my manager handles a staff issue badly?”', 'Grievances, inconsistency, and tribunal risk.', 'Manager coaching and expert casework handling.'),
+            ('Profit', 'profit.html', '“We’re busy, but where is all the money going?”', 'Profit leaks from waste and mismatched rotas.', 'We review ordering, prep, and wage-to-sales costs.'),
+            ('Profit', 'profit.html', '“How do I stop bad reviews and poorly handled complaints?”', 'Damaged reputation and lost customer trust.', 'Professional review replies and complaint handling.')]
+    need_h = ''.join(f'<li><a href="{u}"><span class="nd-tag" lang="en">{p}</span><span class="nd-c"><span class="nd-l">The owner’s worry</span><strong>{a}</strong></span>'
+                     f'<span class="nd-c"><span class="nd-l">The exposure</span>{b}</span><span class="nd-c"><span class="nd-l">How Born East helps</span>{c}</span><span class="nd-go">{ARR}</span></a></li>' for p, u, a, b, c in need)
     steps = [('Talk', 'a free 20-minute call to understand what is going on.'), ('Review', 'a health check of where you are now.'),
-             ('Plan', 'clear priorities for the months ahead.'), ('Support', 'a one-off project or ongoing monthly support, with a 12-Month Review.')]
+             ('Plan', 'clear priorities for the months ahead.'), ('Support', 'a one-off project or ongoing monthly support.')]
     st = ''.join(f'<li><h3>{a}</h3><p>{b}</p></li>' for a, b in steps)
     why = [('scale', 'Experience at scale.', '13 years supporting a restaurant group as it grew from four sites to more than 45, across HR, compliance, openings and operations.'),
            ('hands', 'Hands-on.', 'Practical work such as investigations, letters, handbooks and site visits, not only phone advice.'),
@@ -206,7 +211,7 @@ def home():
     main = f'''<section class="hero hero-home hero-v2"><div class="wrap"><div class="hero-card">
 <p class="hero-eyebrow"><span class="en-only">OUTSOURCED&nbsp;HR&nbsp;· FOOD&nbsp;SAFETY&nbsp;· OPERATIONS</span><span class="th-only" lang="en">PEOPLE · PROCESS · PROFIT</span></p>
 <h1 data-i18n="{k("b2_h_h1", "ดูแลคะแนนสุขอนามัยและเรื่องพนักงานของร้านอาหารไทยในอังกฤษ ให้เป็นระบบ")}">Run better.<br>Grow stronger.</h1>
-<p class="hero-sub en-only">Your outsourced HR, food safety and operations partner for restaurants, cafés and pubs.</p>
+<p class="hero-sub en-only">Your outsourced HR, food safety and operations partner for hospitality businesses.</p>
 <p class="hero-body" data-i18n="{k("b2_h_body", "Born East Solutions ช่วยร้านอาหารขนาดเล็กด้านงาน HR ความปลอดภัยด้านอาหาร และการบริหารร้าน โดยไม่ต้องจ้างทีมงานประจำ เรามีประสบการณ์ในวงการร้านอาหารในอังกฤษกว่า 15 ปี")}">Practical support across your people, compliance and operations, tailored to your business, without the cost of an in-house team.</p>
 <div class="ctas">{call()}<a class="btn" href="#what-we-do"><span data-i18n="{k("b2_h_explore", "ดูบริการของเรา")}">Explore our services</span> {ARR}</a><a class="btn alt" href="contact.html"><span data-i18n="{k("b2_h_talk", "คุยกับเรา")}">Let’s talk</span></a></div>
 <p class="hero-trust" data-i18n="{k("b2_h_trust", "คุยภาษาไทยได้ เอกสารภาษาอังกฤษถูกต้องครบ")}">15+ years in UK hospitality · Grew with a 45+ site restaurant group · English and Thai · Free first call</p>
@@ -217,23 +222,26 @@ def home():
 <ul class="pillars p3">{ch}</ul></div></section>
 
 <section class="sec z-f bb-panel en-only"><div class="wrap">
-<h2 class="bb-h">Big-business support. Without the big-business overhead.</h2>
-<p class="bb-p">Multi-site groups run dedicated HR, compliance and operations functions. Independent venues rarely can, and should not need to. Born East brings the same discipline to your business, tailored to you and available for as long as you need it.</p>
-{table(['Area', 'In-house department', 'Born East'], cmp_rows, 'tbl tbl-cmp')}
+<h2 class="bb-h">Big-business support. Without the full-time payroll.</h2>
+<p class="bb-p">Independent restaurants, cafés and pubs rarely need a full-time in-house HR or compliance manager. Here is how outsourcing compares to hiring on payroll:</p>
+{cmp_cards}
 <ul class="tiles">{tiles}</ul>
 <p class="bb-statement"><strong>Built around your business, not downloaded.</strong> There is no template library and no call centre. Each engagement starts with a review of your venue, your team and your priorities. What we recommend is specific to your business.</p>
 </div></section>
 
 <section class="sec en-only" id="roi"><div class="wrap">
-<h2>What’s in it for your business</h2>
-<p class="lead roi-lead">Support is only worth paying for if it returns more than it costs. We start by agreeing what to track, such as staff leavers, waste, or wage cost as a percentage of sales. We record where you are today and review progress at 3, 6 and 12 months. Results vary by business and are not guaranteed.</p>
-<div class="review-box"><h3>The 12-Month Review</h3><p>Born East does not promise a fixed result. Instead, each ongoing client gets a 12-Month Review: agree what to measure, record a baseline, then review at 3, 6 and 12 months. The client sees the evidence and decides whether to continue.</p></div>
+<h2>Why you can’t afford to leave HR, compliance and operations to chance.</h2>
+<div class="roi-wake"><p class="lead">In hospitality, small oversights become expensive crises.</p>
+<ul class="wake-list"><li><strong>Ignoring People</strong> leads to high staff turnover, costly recruitment loops, and employment tribunals over mishandled grievances.</li>
+<li><strong>Ignoring Process</strong> results in a 1- or 2-star hygiene rating, lost bookings, or massive civil penalties for unverified right-to-work records.</li>
+<li><strong>Ignoring Profit</strong> means steady sales, but narrowing margins because waste and wage costs are leaking out behind the scenes.</li></ul>
+<p>Born East steps in to protect your business, ensure compliance, and strengthen your bottom line. Here is what that looks like in real terms:</p></div>
 {charts}
-<div class="roi-end"><p class="roi-close">Find out where your business could gain.</p><div class="ctas">{call()}{btn("Get in touch", "contact.html", "btn", "get_in_touch")}</div></div>
+<div class="review-box acc-box"><h3>Accountability from day one</h3><p>We don’t just give advice and walk away. At the start of our work together, we agree on what we are trying to fix, whether that is reducing staff turnover, tightening food safety records, or protecting your margins. We track progress so you can clearly see the return on your investment.</p></div>
 <p class="small-print">Illustrative examples. Results vary by business and are not guaranteed. Return on investment = (savings or extra profit minus cost of support) divided by cost of support.</p>
 </div></section>
 
-<section class="sec en-only" id="typical-needs"><div class="wrap"><h2>Where hospitality businesses typically need support</h2><ul class="needs">{need_h}</ul></div></section>
+<section class="sec en-only" id="typical-needs"><div class="wrap"><h2>When these problems hit, here is how we fix them.</h2><ul class="needs">{need_h}</ul></div></section>
 
 <section class="sec en-only" id="how-it-works"><div class="wrap"><h2>Simple from the first call</h2><ol class="hsteps">{st}</ol></div></section>
 
@@ -256,16 +264,16 @@ def people():
     m = svc_hero('people', 'People', 'Outsourced HR for hospitality businesses without an HR department',
         'From a single staff issue to a full-year people plan, we help you manage your team fairly, stay compliant and keep good people.', 'people')
     m += cover([('Employee relations and investigations', 'Grievances, disciplinaries, absence and conduct. Fair, documented investigations.'),
-        ('Compliance, policies and documentation', 'Contracts, handbooks and policies. Keeping up with employment law changes. Right-to-work record keeping (we do not give visa or immigration advice).'),
+        ('Compliance, policies and documentation', 'Contracts, handbooks and policies. Keeping up with employment law changes and right-to-work record keeping.'),
         ('Onboarding, performance and management', 'Onboarding new starters, performance management, and coaching for managers.'),
-        ('Retention, engagement and wellbeing', 'Retention strategy, benefits and wellbeing.'),
-        ('People strategy and planning', 'HR audit with a 12-month action plan, HR input to the annual people budget, and multi-site workforce planning.')])
+        ('Retention, engagement and wellbeing', 'Staff feedback and turnover review, with actions to improve retention, strengthen staff recognition, and review employee benefits and wellbeing support.'),
+        ('People strategy and planning', 'HR audit with a 12-month action plan, HR input to the annual people budget, and workforce planning. Includes staffing levels, recruitment and retention, pay and employee benefits, career progression, manager development, succession planning and quarterly progress reviews.')])
     m += engagements(['Business issue', 'Exposure', 'Our approach', 'Designed to achieve'], [
-        ('A senior-level grievance is formally raised', 'Legal, leadership and team-stability risk', 'Impartial, documented investigation; clear evidence trail; outcome and communications plan', 'A defensible decision and contained risk'),
-        ('Early-tenure attrition', 'Recruitment and training spend; service consistency', 'Exit and retention analysis, rebuilt onboarding, structured check-ins', 'Longer tenure and lower recruitment cost'),
-        ('Employment documentation not aligned to current legislation', 'Contractual and compliance exposure', 'Documentation audit, then rewrite to current law', 'Consistent, current terms across the business'),
-        ('Second-site expansion', 'Management capacity and cost control', 'Staffing model, people budget and management structure', 'Planned, budgeted growth'),
-        ('Managers uncertain on conduct and performance issues', 'Inconsistent decisions; escalation risk', 'Manager coaching and decision frameworks', 'Issues resolved earlier, at lower cost')])
+        ('A senior-level grievance is formally raised', 'Legal, leadership and team-stability risk', 'Impartial, documented investigation with a clear evidence trail and a plan for communicating the outcome', 'A defensible decision and contained risk'),
+        ('High staff turnover', 'Recruitment and training costs, and inconsistent service', 'Exit and retention analysis, improved onboarding and structured check-ins', 'Longer tenure and lower recruitment costs'),
+        ('Employment contracts do not reflect Employment Rights Act changes', 'Contractual and compliance exposure', 'Audit contracts and update terms in line with the changes that apply', 'Consistent, current terms across the business'),
+        ('New site opening', 'Management capacity and cost control', 'Staffing model, people budget and management structure', 'Planned, budgeted growth'),
+        ('Managers uncertain on conduct and performance issues', 'Inconsistent decisions and escalation risk', 'Manager coaching and clear decision-making frameworks', 'Issues resolved earlier, at lower cost')])
     m += ways_sec('people')
     m += (f'<section class="sec"><div class="wrap split-i"><h2>Practical HR, with clear limits</h2><div><p class="lead">Born East provides hands-on HR and compliance support: fair processes, clear documentation and confident managers. Most workplace issues are resolved at this stage. If a matter requires formal legal advice or representation, such as a tribunal claim or a settlement agreement, we say so early, prepare a clear case file for your solicitor and stay involved on the people side.</p>'
           + table(['You need', 'Best fit'], [('Fair processes, policies, handbooks, manager support and retention', 'Born East'), ('Investigations and employee relations casework', 'Born East'),
@@ -290,8 +298,7 @@ def process():
         ('Menu change alters the allergen profile', 'Customer safety and liability', 'Updated allergen matrix and front-of-house process', 'Clear, consistent guest information'),
         ('Hygiene rating below target', 'Revenue and brand', 'Gap analysis against the inspector’s report, prioritised plan, monthly verification', 'An evidence-based route to re-inspection')])
     m += ways_sec('food-safety')
-    m += ('<section class="sec"><div class="wrap split-i"><h2>Limits</h2><p class="legal-help">We cannot guarantee a hygiene rating. That decision belongs to the inspector. '
-          'Site visits across London are included. Further afield, travel is quoted.</p></div></section>')
+    m += ('<section class="sec"><div class="wrap split-i"><h2>Note on site visits &amp; ratings</h2><p class="legal-help">Hygiene ratings are decided solely by the local authority inspector. While we work closely with your team to ensure you are fully prepared, we cannot guarantee a specific rating. Site visits across London are included.</p></div></section>')
     m += closing()
     write('food-safety.html', page('food-safety.html', 'food-safety.html', 'process', m,
         'Process: Food Safety & Systems Support for Hospitality in London | Born East Solutions',
@@ -333,18 +340,19 @@ def how():
     m = (f'<section class="hero sub pad"><div class="wrap hero-g"><div class="hero-txt"><span class="eyebrow">How we work</span><h1>Understand first. Then work together.</h1></div></div></section>\n'
          f'<section class="sec green"><div class="wrap"><ol class="fsteps st2">{st}</ol></div></section>\n'
          f'<section class="sec"><div class="wrap"><h2>Three ways to work together</h2><div class="cards cards-3">{oc}</div></div></section>\n'
-         f'<section class="sec"><div class="wrap split-i"><h2>The 12-Month Review</h2><div><p class="lead">For ongoing clients, we agree what to measure at the start, record a baseline and review progress at 3, 6 and 12 months. You see the evidence and decide whether to continue. We do not guarantee outcomes, because results depend on your business.</p>'
+         f'<section class="sec"><div class="wrap split-i"><h2>Working together. Measuring what matters.</h2><div><div class="wt-block"><h3>For One-Off Projects</h3><p>Whether we’re updating your contracts, running a mock EHO audit, or reviewing your wage costs, we work to a clear, agreed scope. You get expert execution, actionable recommendations, and immediate results you can put straight into practice, with no ongoing commitment required.</p></div><div class="wt-block"><h3>For Ongoing Clients</h3><p>For ongoing clients, we don’t just hand over advice and walk away. At the start, we agree on what success looks like, whether that’s lowering staff turnover, tightening compliance, or protecting your margins. We track progress together through structured check-ins at 3, 6, and 12 months, so you can clearly see the tangible impact our support is having on your business.</p></div>'
          f'<div class="ctas">{PRICE_BTN("btn")}{call("btn alt", "Book a free call")}</div></div></div></section>\n'
          + faq() + closing())
     write('how-we-work.html', page('how-we-work.html', 'how-we-work.html', 'how', m,
         'How We Work: Outsourced HR, Food Safety & Operations Support in London | Born East Solutions',
-        'How Born East works with London hospitality businesses: a free 20-minute call, a health check, a clear plan, then advice, a project or ongoing support with a 12-Month Review.', th_note=True))
+        'How Born East works with London hospitality businesses: a free 20-minute call, a health check, a clear plan, then advice, a project or ongoing support.', th_note=True))
 
 # ================================================================ PACKAGES
 def packages():
     pk = [('HR Essentials', 'Day-to-day HR support for small teams'), ('People Support', 'Fuller HR support for growing teams'),
           ('Food Safety Monthly', 'Monthly visit, report and action plan'), ('Hospitality Support', 'HR, food safety and operations together'),
-          ('One-off projects', 'Handbook, investigation, EHO preparation, allergen set-up, operations set-up')]
+          ('One-off projects', 'Handbook, investigation, EHO preparation, allergen set-up, operations set-up'),
+          ('Guest Experience &amp; Reviews', 'Review response protocols, customer feedback management, and social media presence support.')]
     rows = ''.join(f'<div class="card"><h3>{a}</h3><p>{b}</p></div>' for a, b in pk)
     form = '''<form class="form" id="pg-form" novalidate>
 <p class="f-req">Fields marked * are required.</p>
@@ -379,7 +387,7 @@ def about():
     hl_h = ''.join(f'<li class="ab2-card ab2-stat"><strong>{a}</strong><span>{b}</span></li>' for a, b in hl)
     bring = [('people', 'People', 'HR strategy and HR input to the people budget, policies and handbooks, complex employee relations, manager coaching.'),
              ('process', 'Operations and compliance', 'New openings, health and safety, food safety, licensing, induction and training, audits.'),
-             ('events', 'Customers', 'Earlier experience in events, bookings and customer service at London Thai restaurants.')]
+             ('events', 'Customers', 'Hands-on background managing events, bookings, and customer service across busy London independent restaurants, so we understand the real pace of your floor.')]
     bring_h = ''.join(f'<div class="ab2-card">{ico(i)}<h3>{a}</h3><p>{b}</p></div>' for i, a, b in bring)
     m = f'''<section class="sec z-a ab2-hero"><div class="wrap ab2-grid"><div class="ab2-txt">
 <span class="eyebrow" data-i18n="about">About</span>
@@ -429,9 +437,8 @@ def contact():
     main = re.sub(r'<form class="form" id="lead-form".*?</form>', lambda m_: form, main, count=1, flags=re.S)
     aside = ('<aside class="side"><h2 class="side-h">Contact details</h2><ul class="ct-list">'
              '<li><span>Email</span><a href="mailto:hello@borneastsolutions.com">hello@borneastsolutions.com</a></li>'
-             f'<li><span>Phone</span>{PH("[phone]")}</li><li><span>WhatsApp</span>{PH("[WhatsApp link]")}</li>'
-             f'<li><span>Booking</span>{PH("[booking link]")}</li><li><span>Area</span>London, UK</li>'
-             f'<li><span>Social</span><span class="ct-soc">{PH("[LinkedIn company page]")} {PH("[Instagram]")} {PH("[Facebook]")}</span></li></ul>'
+             '<li><span>Area</span>London, UK</li>'
+             f'<li><span>Social</span><span class="ct-soc"><a href="https://www.linkedin.com/in/kevalin-kitiyanuphap-85b54170" target="_blank" rel="noopener">LinkedIn</a> {PH("[Instagram]")} {PH("[Facebook]")}</span></li></ul>'
              '<p class="side-note">Any fees and scope of work are agreed before work begins. How we handle your details: <a href="privacy.html">Privacy Notice</a>.</p></aside>')
     main = re.sub(r'<aside class="side">.*?</aside>', lambda m_: aside, main, count=1, flags=re.S)
     main = main.replace('<main>', '<main>\n' + TH_NOTE, 1)
@@ -495,7 +502,7 @@ if __name__ == '__main__':
 ## About and working together
 
 - [About](https://borneastsolutions.com/about): Gayle's background in UK hospitality, including 13 years with a leading UK Thai restaurant group as it grew from four restaurants to more than 45.
-- [How we work](https://borneastsolutions.com/how-we-work): A free 20-minute call, a health check, a clear plan, then advice, a project or ongoing monthly support with a 12-Month Review.
+- [How we work](https://borneastsolutions.com/how-we-work): A free 20-minute call, a health check, a clear plan, then advice, a project or ongoing monthly support.
 - [Packages](https://borneastsolutions.com/packages): HR Essentials, People Support, Food Safety Monthly, Hospitality Support and one-off projects. A price guide is sent by email on request.
 - [Contact](https://borneastsolutions.com/contact): Tell us about your business and what you need help with.
 
