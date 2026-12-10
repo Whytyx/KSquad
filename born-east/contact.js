@@ -11,7 +11,7 @@
     form_bad_email: 'Please check your email address.',
     form_rate: 'Too many attempts. Please wait a minute and try again.',
     form_fail: 'Sorry, we couldn’t send your enquiry right now, so nothing was sent. Please try again later.',
-    fl_name: 'Name', fl_business: 'Business name', fl_email: 'Email address', fl_service: 'Type of support', fl_msg: 'Description', fl_phone: 'Phone number'
+    fl_name: 'Name', fl_business: 'Business name', fl_email: 'Email address', fl_service: 'Type of support', fl_msg: 'What is worrying you?', fl_phone: 'Phone number', fl_consent: 'Consent'
   };
   function T(k){ return window.BE_I18N ? window.BE_I18N.t(k, EN[k]) : EN[k]; }
   var cur = null;
@@ -19,11 +19,12 @@
     p.hidden = false; p.className = 'note' + (cls ? ' ' + cls : ''); p.setAttribute('role', cls === 'err' ? 'alert' : 'status');
     p.textContent = T(key) + (fields ? fields.map(function(f){ return T('fl_' + f); }).join(', ') + '.' : ''); }
   document.addEventListener('be:lang', function(){ if (cur) status(cur[0], cur[1], cur[2]); });
-  function mark(fields){ ['name','business','email','phone','service','msg'].forEach(function(n){ var el = form.elements[n]; if (el) el.removeAttribute('aria-invalid'); });
+  function mark(fields){ ['name','business','email','phone','service','msg','consent'].forEach(function(n){ var el = form.elements[n]; if (el) el.removeAttribute('aria-invalid'); });
     (fields || []).forEach(function(n){ var el = form.elements[n]; if (el) el.setAttribute('aria-invalid', 'true'); });
     if (fields && fields.length && form.elements[fields[0]]) form.elements[fields[0]].focus(); }
   function check(){ var f = form.elements, bad = [];
-    ['name','business','email','service','msg'].forEach(function(n){ if (!f[n].value.trim()) bad.push(n); });
+    ['name','business','email','msg'].forEach(function(n){ if (!f[n].value.trim()) bad.push(n); });
+    if (f.consent && !f.consent.checked) bad.push('consent');
     return bad; }
   if (!EP) note.hidden = false;
   form.addEventListener('submit', function(e){
@@ -35,7 +36,7 @@
     if (!EP) { status('form_not_live', 'err'); return; }
     var btn = form.querySelector('button[type=submit]'); btn.disabled = true; status('form_sending');
     fetch(EP + '/contact', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({
-      name: f.name.value, business: f.business.value, email: f.email.value, phone: f.phone.value, service: f.service.value,
+      name: f.name.value, business: f.business.value, email: f.email.value, phone: f.phone ? f.phone.value : '', service: f.service ? f.service.value : 'general',
       message: f.msg.value, website: f.website.value, lang: (window.BE_I18N && window.BE_I18N.lang()) === 'th' ? 'th' : 'en' }) })
       .then(function(r){ return r.json().catch(function(){ return { _status: r.status }; }).then(function(j){ j._status = r.status; return j; }); })
       .then(function(j){
@@ -54,7 +55,7 @@
    above the enquiry form. ?service=people etc. still preselects the support type in the form below.
    Cal.com is only loaded on ?call=1, so the plain contact page makes no third-party requests. */
 (function(){ try{ var q=new URLSearchParams(location.search), f=document.getElementById('lead-form'); if(!f) return;
-  var s=q.get('service'); if(s&&f.elements.service.querySelector('option[value="'+s+'"]')) f.elements.service.value=s;
+  var s=q.get('service'), sv=f.elements.service; if(s&&sv&&/^(people|food-safety|planning|general)$/.test(s)) sv.value=s;
   if(q.get('call')!=='1') return;
   var n=document.getElementById('callnote'); if(n) n.hidden=false;
   var box=document.getElementById('bk-cal'); if(!box) return;
