@@ -456,7 +456,7 @@ def privacy():
          ('Please do not send sensitive information', '<p>Please do not include staff names, medical details or other sensitive personal information in the website forms. We will agree a suitable way to share anything like that if it is needed.</p>'),
          ('Who processes it', '<p>The website is hosted on Cloudflare. Form messages pass through our Cloudflare service to Web3Forms, which delivers them to our business email. Fonts are loaded from Google Fonts. ' + PH('[Owner to confirm the full list of providers, including the business email provider]') + '</p>'
           '<p>Cloudflare automatically logs technical data such as IP addresses to run and protect the website.</p>'),
-         ('International transfers', '<p>Providers such as Cloudflare, Google and our form provider may process data outside the UK. Where they do, we rely on the safeguards they offer, such as UK adequacy regulations or standard contractual clauses with the UK addendum. ' + PH('[Owner to confirm the safeguards with each provider]') + '</p>'),
+         ('International transfers', '<p>Providers such as Cloudflare, Google and our form provider may process data outside the UK.</p>'),
          ('How long we keep it', '<p>We keep enquiries only as long as needed to deal with them, and delete them after 12 months. If you become a client, we keep your business records for 6 years to meet UK tax rules, then delete them. You can ask us to delete your data sooner at any time.</p>'),
          ('Your rights', '<p>Under UK data protection law you can ask to see, correct or delete your information, ask us to restrict how we use it, object to how we use it, and withdraw your consent at any time where we rely on consent. We reply within one month. We do not make decisions about you by automated means.</p>'),
          ('Complaints', '<p>If you are unhappy with how we handle your information, please contact us first so we can put it right. You can also complain to the Information Commissioner’s Office (ico.org.uk).</p>'),
@@ -467,7 +467,7 @@ def privacy():
           '<p>ข้อมูลการติดต่อจะถูกลบภายใน 12 เดือน คุณขอดู แก้ไข หรือลบข้อมูลได้ทุกเมื่อ โดยติดต่อ hello@borneastsolutions.com เราจะตอบภายในหนึ่งเดือน หากยังไม่พอใจ ร้องเรียนต่อ ICO ได้ที่ ico.org.uk</p></div></section>')
     m = ('<section class="hero sub"><div class="wrap hero-g"><div class="hero-txt"><span class="eyebrow">Privacy Notice</span><h1>Privacy Notice</h1>'
          '<p class="lead">How Born East Solutions handles the details you send us through this website.</p></div></div></section>'
-         f'<section class="sec legal"><div class="wrap prose privacy">{body}<p>Last updated: ' + PH('[date of publication]') + '</p></div></section>' + th)
+         f'<section class="sec legal"><div class="wrap prose privacy">{body}</div></section>' + th)
     write('privacy.html', page('privacy.html', 'privacy.html', None, m, 'Privacy Notice | Born East Solutions, London',
         'How Born East Solutions handles the personal information you send through this website.'))
 
