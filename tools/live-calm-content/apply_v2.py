@@ -7,7 +7,7 @@ import re, os, json, html as H
 import apply as A
 from apply import k, ARR, ICON, write, orig
 
-A.V = V = 'v3a'
+A.V = V = 'v4a'
 TH = A.TH
 SITE = A.SITE
 PH = lambda t: f'<span class="ph">{t}</span>'
@@ -23,8 +23,7 @@ def call(cls='btn', label='Book a free 20-minute call', key=CALL_KEY, service=No
     return f'<a class="{cls} call-btn" href="{q}" data-track="book-call"><span data-i18n="{key}">{label}</span> {ARR}</a>'
 
 PRICE_BTN = lambda cls='btn alt': f'<a class="{cls}" href="packages.html#price-guide" data-track="price-guide"><span>Request our price guide</span> {ARR}</a>'
-TH_NOTE = ('<div class="th-only th-note" lang="th"><div class="wrap"><p>หน้านี้ยังมีเฉพาะภาษาอังกฤษ '
-           'หากสะดวกคุยภาษาไทย ติดต่อเราได้เลย เอกสารทุกอย่างจัดทำเป็นภาษาอังกฤษถูกต้องครบ</p></div></div>')
+TH_NOTE = ''
 
 # ---------------------------------------------------------------- footer (brief v2 section 10)
 def footer_html(pfx=''):
@@ -42,11 +41,75 @@ def footer_html(pfx=''):
         f'<div class="wrap ftr-b">© 2026 Born East Solutions.</div>'
         f'<div class="wrap"><p class="ftr-legal" data-i18n="{k("b2_ft_legal", "Born East Solutions เป็นชื่อทางการค้าของ Kevalin Kitiyanuphap เราให้บริการด้าน HR และการปฏิบัติตามกฎระเบียบ ไม่ใช่คำปรึกษาทางกฎหมาย เราไม่ใช่ทนายความ และไม่ให้คำปรึกษาเรื่องวีซ่าหรือการตรวจคนเข้าเมือง")}">Born East Solutions is a trading name of Kevalin Kitiyanuphap. We provide HR and compliance support, not legal advice. We are not solicitors, and we do not give immigration or visa advice.</p>'
         f'</div></footer>')
+_footer_raw = footer_html
+def footer_html(pfx=''):
+    return autotag(_footer_raw(pfx))
 A.footer_html = footer_html
 
+# ---------------------------------------------------------------- Thai mirror: tag English text units with Thai from th_map.py
+import hashlib
+from bs4 import BeautifulSoup, NavigableString, Comment
+from th_map import M as THM
+MISSING = set()
+IGNORE_EN = {'People', 'Process', 'Profit', 'EN', 'LinkedIn', 'Instagram', 'Facebook', 'BORN EAST', 'SOLUTIONS', '404', 'Born East',
+             '© 2026 Born East Solutions.', 'hello@borneastsolutions.com', '£30,000', '£22,500', '£45,000', '£60,000', '1', '7'}
+def _norm(t):
+    t = re.sub(r'\s+', ' ', t).strip()
+    return re.sub(r'\s+([,.;:!?)])', r'\1', t)
+def _key(t): return 'v4_' + hashlib.md5(t.encode()).hexdigest()[:8]
+def _plain(h): return re.sub(r'<[^>]+>', '', h)
+def autotag(frag):
+    soup = BeautifulSoup(frag, 'html.parser')
+    for el in soup.select('.nd-c, .legend li, .ct-list li, .ftr-contact'):
+        for c in list(el.children):
+            if isinstance(c, NavigableString) and not isinstance(c, Comment) and c.strip():
+                sp = soup.new_tag('span'); sp.string = c.strip(); c.replace_with(sp)
+    def walk(el):
+        if el.name in ('script', 'style', 'svg', 'noscript', 'title'): return
+        cls = el.get('class', [])
+        if el.has_attr('data-i18n') or {'en-only', 'th-only', 'hp', 'ph'} & set(cls) or el.get('lang') in ('en', 'th'): return
+        direct = any(isinstance(c, NavigableString) and not isinstance(c, Comment) and c.strip() for c in el.children)
+        if direct:
+            t = _norm(el.get_text(' '))
+            if t in THM and not el.find(['input', 'select', 'textarea']):
+                key = _key(t); el['data-i18n'] = key; TH[key] = THM[t]
+            elif re.search('[A-Za-z]', t) and t not in IGNORE_EN:
+                MISSING.add(t)
+            return
+        for c in list(el.children):
+            if hasattr(c, 'name') and c.name: walk(c)
+    for c in list(soup.children):
+        if hasattr(c, 'name') and c.name: walk(c)
+    for el in soup.find_all(['td', 'th']):
+        t = el.get('data-l')
+        if t and t in THM:
+            key = _key(t); el['data-i18n-attr'] = 'data-l:' + key; TH[key] = _plain(THM[t])
+    return str(soup).replace('viewbox=', 'viewBox=')
+
+# strings used by price-guide.js
+for _k, _v in (('pg_missing', 'กรุณากรอกช่องที่จำเป็น: '), ('pg_l_name', 'ชื่อ'), ('pg_l_business', 'ชื่อร้านหรือธุรกิจ'), ('pg_l_email', 'อีเมล'),
+               ('pg_l_staff', 'จำนวนพนักงาน'), ('pg_l_consent', 'การยินยอม'), ('pg_bad_email', 'กรุณาตรวจสอบอีเมลอีกครั้ง'),
+               ('pg_no_ep', 'ระบบส่งแบบฟอร์มยังไม่เชื่อมต่อ จึงยังไม่ได้ส่งข้อมูล'), ('pg_sending', 'กำลังส่ง…'),
+               ('pg_ok', 'ขอบคุณค่ะ เราจะส่งรายละเอียดราคาให้ทางอีเมลโดยเร็ว'), ('pg_rate', 'ส่งบ่อยเกินไป กรุณารอสักครู่แล้วลองใหม่'),
+               ('pg_not_conf', 'ระบบส่งแบบฟอร์มยังไม่เปิดใช้งาน จึงยังไม่ได้ส่งข้อมูล'),
+               ('pg_fail', 'ขออภัย ตอนนี้ส่งคำขอไม่ได้ จึงยังไม่ได้ส่งข้อมูล กรุณาลองใหม่ภายหลัง'), ('fl_consent', 'การยินยอม'), ('fl_msg', 'สิ่งที่กังวล')):
+    k(_k, _v)
+
+TITLES_TH = {
+ 'people-employment.html': 'บริการ HR สำหรับร้านอาหารในลอนดอน | Born East Solutions',
+ 'food-safety.html': 'ความปลอดภัยด้านอาหารและระบบงานสำหรับร้านอาหารในลอนดอน | Born East Solutions',
+ 'profit.html': 'การบริหารร้านและการเพิ่มลูกค้าสำหรับร้านอาหารในลอนดอน | Born East Solutions',
+ 'how-we-work.html': 'วิธีทำงานของเรา | HR ความปลอดภัยด้านอาหาร และการบริหารร้านในลอนดอน | Born East Solutions',
+ 'packages.html': 'แพ็กเกจ | HR ความปลอดภัยด้านอาหาร และการบริหารร้านในลอนดอน | Born East Solutions',
+ 'contact.html': 'ติดต่อ Born East Solutions | HR ความปลอดภัยด้านอาหาร และการบริหารร้านในลอนดอน',
+}
 def page(name, src, cur, main, title, desc, tkey=None, dkey=None, pfx='', extra_js='', th_note=False):
     if th_note:
         main = TH_NOTE + '\n' + main
+    if name != 'privacy.html':
+        main = autotag(main)
+    if tkey is None and name in TITLES_TH:
+        tkey = k('v4_t_' + name[:-5], TITLES_TH[name])
     h = A.shell(src, cur, main, title, desc, tkey, dkey, pfx=pfx, extra_js=extra_js)
     return post(h, pfx)
 
@@ -58,7 +121,7 @@ def post(h, pfx=''):
     h = h.replace('<a class="pill" href="contact.html">', hb + '<a class="pill" href="contact.html">', 1)
     h = h.replace('<a class="pill" href="/contact.html">', hb + '<a class="pill" href="/contact.html">', 1)
     h = h.replace('alt="Born East Solutions" height="52"', 'alt="Born East Solutions logo" height="52"')
-    h = h.replace("style.css?v=calm4", f"style.css?v={V}").replace('i18n.js?v=27', 'i18n.js?v=28')
+    h = h.replace("style.css?v=calm4", f"style.css?v={V}").replace('i18n.js?v=27', 'i18n.js?v=29')
     return h
 
 def closing():
@@ -155,7 +218,6 @@ def home():
                f'<h3 data-i18n="{k("b2_h_"+c+"_h", th_h)}">{h3}</h3><p data-i18n="{k("b2_h_"+c+"_p", th_p)}">{p}</p>'
                f'<div class="pl-links"><a class="pl-link" href="{url}"><span data-i18n="{k("bc_h_more", "ดูรายละเอียด")}">{link}</span> {ARR}</a></div></li>')
     inh = [('The Financial Cost:', 'You carry the full fixed overhead: salary, employer National Insurance, pension contributions, recruitment fees, and ongoing training.'),
-           ('The Skill Gap:', 'One person rarely has deep, multi-site experience across HR, food safety compliance <em>and</em> daily operations. You still end up looking for outside help for specialized or complex issues.'),
            ('Management Time:', 'You invest significant time managing, training, and supervising an internal employee rather than focusing on running your venue.')]
     out = [('Cost-Effective Flexibility:', 'You pay only for what you use, whether a flexible monthly retainer or a one-off project fee. No recruitment costs, no holiday cover worries, and no wasted payroll.'),
            ('Multi-Disciplinary Expertise:', 'You get 15+ years of hands-on, multi-site hospitality experience across <strong>People, Process, and Profit</strong> from day one.'),
@@ -163,7 +225,7 @@ def home():
     li = lambda rows: ''.join(f'<li><strong>{a}</strong> {b}</li>' for a, b in rows)
     cmp_cards = (f'<div class="cmp2"><div class="cmp2-card cmp2-in"><h3>Hiring In-House</h3><ul>{li(inh)}</ul></div>'
                  f'<div class="cmp2-card cmp2-be"><h3>Outsourcing with Born East</h3><ul>{li(out)}</ul></div></div>')
-    tiles = ''.join(f'<li>{t}</li>' for t in ('Zero recruitment fees &amp; zero salary overheads', '15+ years of hands-on hospitality experience', 'Flexible: One-off projects or monthly support', 'Bilingual support (English &amp; Thai) for your team'))
+    tiles = ''.join(f'<li>{t}</li>' for t in ('The right expertise without the hiring headache', '15+ years of hands-on hospitality experience', 'Flexible: One-off projects or monthly support', 'Bilingual support (English &amp; Thai) for your team'))
     donut_segs = [('Food and drink', 30, '#4E7461'), ('Staff', 33, '#1F3A2E'), ('Overheads', 29, '#D9CFA8'), ('Profit', 8, '#A8842F')]
     off = 25; circ = ''
     for lab, v, col in donut_segs:
@@ -211,17 +273,17 @@ def home():
     main = f'''<section class="hero hero-home hero-v2"><div class="wrap"><div class="hero-card">
 <p class="hero-eyebrow"><span class="en-only">OUTSOURCED&nbsp;HR&nbsp;· FOOD&nbsp;SAFETY&nbsp;· OPERATIONS</span><span class="th-only" lang="en">PEOPLE · PROCESS · PROFIT</span></p>
 <h1 data-i18n="{k("b2_h_h1", "ดูแลคะแนนสุขอนามัยและเรื่องพนักงานของร้านอาหารไทยในอังกฤษ ให้เป็นระบบ")}">Run better.<br>Grow stronger.</h1>
-<p class="hero-sub en-only">Your outsourced HR, food safety and operations partner for hospitality businesses.</p>
+<p class="hero-sub">Your outsourced HR, food safety and operations partner for hospitality businesses.</p>
 <p class="hero-body" data-i18n="{k("b2_h_body", "Born East Solutions ช่วยร้านอาหารขนาดเล็กด้านงาน HR ความปลอดภัยด้านอาหาร และการบริหารร้าน โดยไม่ต้องจ้างทีมงานประจำ เรามีประสบการณ์ในวงการร้านอาหารในอังกฤษกว่า 15 ปี")}">Practical support across your people, compliance and operations, tailored to your business, without the cost of an in-house team.</p>
 <div class="ctas">{call()}<a class="btn" href="#what-we-do"><span data-i18n="{k("b2_h_explore", "ดูบริการของเรา")}">Explore our services</span> {ARR}</a><a class="btn alt" href="contact.html"><span data-i18n="{k("b2_h_talk", "คุยกับเรา")}">Let’s talk</span></a></div>
 <p class="hero-trust" data-i18n="{k("b2_h_trust", "คุยภาษาไทยได้ เอกสารภาษาอังกฤษถูกต้องครบ")}">15+ years in UK hospitality · Grew with a 45+ site restaurant group · English and Thai · Free first call</p>
-<ul class="pillar-strip en-only">{strip_h}</ul>
+<ul class="pillar-strip">{strip_h}</ul>
 </div></div></section>
 
-<section class="sec pillars-sec" id="what-we-do"><div class="wrap"><h2 class="en-only">One partner. Three areas that keep your business running.</h2>
+<section class="sec pillars-sec" id="what-we-do"><div class="wrap"><h2>One partner. Three areas that keep your business running.</h2>
 <ul class="pillars p3">{ch}</ul></div></section>
 
-<section class="sec z-f bb-panel en-only"><div class="wrap">
+<section class="sec z-f bb-panel"><div class="wrap">
 <h2 class="bb-h">Big-business support. Without the full-time payroll.</h2>
 <p class="bb-p">Independent restaurants, cafés and pubs rarely need a full-time in-house HR or compliance manager. Here is how outsourcing compares to hiring on payroll:</p>
 {cmp_cards}
@@ -229,7 +291,7 @@ def home():
 <p class="bb-statement"><strong>Built around your business, not downloaded.</strong> There is no template library and no call centre. Each engagement starts with a review of your venue, your team and your priorities. What we recommend is specific to your business.</p>
 </div></section>
 
-<section class="sec en-only" id="roi"><div class="wrap">
+<section class="sec" id="roi"><div class="wrap">
 <h2>Why you can’t afford to leave HR, compliance and operations to chance.</h2>
 <div class="roi-wake"><p class="lead">In hospitality, small oversights become expensive crises.</p>
 <ul class="wake-list"><li><strong>Ignoring People</strong> leads to high staff turnover, costly recruitment loops, and employment tribunals over mishandled grievances.</li>
@@ -241,13 +303,13 @@ def home():
 <p class="small-print">Illustrative examples. Results vary by business and are not guaranteed. Return on investment = (savings or extra profit minus cost of support) divided by cost of support.</p>
 </div></section>
 
-<section class="sec en-only" id="typical-needs"><div class="wrap"><h2>When these problems hit, here is how we fix them.</h2><ul class="needs">{need_h}</ul></div></section>
+<section class="sec" id="typical-needs"><div class="wrap"><h2>When these problems hit, here is how we fix them.</h2><ul class="needs">{need_h}</ul></div></section>
 
-<section class="sec en-only" id="how-it-works"><div class="wrap"><h2>Simple from the first call</h2><ol class="hsteps">{st}</ol></div></section>
+<section class="sec" id="how-it-works"><div class="wrap"><h2>Simple from the first call</h2><ol class="hsteps">{st}</ol></div></section>
 
-<section class="sec en-only" id="why"><div class="wrap"><h2>Why Born East</h2><div class="cards cards-why">{why_h}</div></div></section>
+<section class="sec" id="why"><div class="wrap"><h2>Why Born East</h2><div class="cards cards-why">{why_h}</div></div></section>
 
-<section class="sec en-only" id="gayle"><div class="wrap ab-intro"><figure class="ab-fig"><img src="img/team/gayle-v3.jpg" alt="Gayle Kitiyanuphap, founder of Born East Solutions" width="800" height="1197"></figure>
+<section class="sec" id="gayle"><div class="wrap ab-intro"><figure class="ab-fig"><img src="img/team/gayle-v3.jpg" alt="Gayle Kitiyanuphap, founder of Born East Solutions" width="800" height="1197"></figure>
 <div class="ab-body"><h2>Hospitality experience, built from the inside.</h2><p>Born East was founded by Gayle Kitiyanuphap after more than 15 years in UK hospitality. For 13 of those years she worked with a leading UK Thai restaurant group as it grew from four restaurants to more than 45. Every engagement is led personally by Gayle.</p>
 {btn("Read our story", "about.html", "btn alt")}</div></div></section>
 <!-- Testimonials: hidden at launch. Add only quotes with the client's written permission. -->
@@ -396,7 +458,7 @@ def about():
 <div class="ctas">{call()}{btn("Get in touch", "contact.html", "btn", "get_in_touch")}</div></div>
 <figure class="ab2-fig"><img src="img/team/gayle-v3.jpg" alt="Gayle Kitiyanuphap, founder of Born East Solutions" width="800" height="1197" fetchpriority="high"></figure></div></section>
 
-<section class="sec z-f ab2-hl en-only"><div class="wrap"><ul class="ab2-cards4">{hl_h}</ul></div></section>
+<section class="sec z-f ab2-hl"><div class="wrap"><ul class="ab2-cards4">{hl_h}</ul></div></section>
 
 <section class="sec z-a"><div class="wrap ab2-split"><div><h2 data-i18n="{k("b2_a_story_h", "เรื่องราวของเรา")}">Our story</h2></div><div class="ab2-prose">
 <p data-i18n="{k("b2_a_p2", "งานครอบคลุมการดำเนินงานด้าน HR ความสัมพันธ์กับพนักงาน การปฏิบัติตามกฎหมาย กลยุทธ์ HR และข้อมูลด้าน HR สำหรับงบประมาณบุคลากรประจำปี ทำงานใกล้ชิดกับทีมปฏิบัติการและผู้จัดการร้าน รวมถึงมีส่วนร่วมในการเปิดสาขาใหม่ ความปลอดภัยด้านอาหาร สุขภาพและความปลอดภัย ใบอนุญาต และการอบรมพนักงาน")}">Her work covered HR operations, employee relations and compliance, as well as HR strategy and HR input to the annual people budget, alongside the People Director, learning and development and recruitment. She worked closely with operations teams and restaurant managers, with regular updates at management level. She also contributed to new openings, food safety, health and safety, licensing and training.</p>
@@ -404,9 +466,9 @@ def about():
 <p data-i18n="{k("b2_a_p4", "เราก่อตั้ง Born East เพราะร้านอิสระควรได้รับการสนับสนุนในระดับเดียวกับเครือร้านใหญ่ โดยไม่ต้องจ้างแผนกงานเอง")}">We built Born East because independent venues deserve the same quality of support that large groups take for granted, without paying for a full department.</p>
 <p class="strong-line th-only" lang="th">คุยภาษาไทยได้ เอกสารภาษาอังกฤษถูกต้องครบ</p></div></div></section>
 
-<section class="sec z-b en-only"><div class="wrap"><h2 class="ab2-h2">What we bring</h2><div class="ab2-cards3">{bring_h}</div></div></section>
+<section class="sec z-b"><div class="wrap"><h2 class="ab2-h2">What we bring</h2><div class="ab2-cards3">{bring_h}</div></div></section>
 
-<section class="sec z-a en-only"><div class="wrap"><div class="ab2-card ab2-card-lg ab2-approach">{ico("how")}<div><h3>Our approach</h3><p>Understand first, then work together. We learn how your business really runs before recommending anything. You get practical advice you can use, not a 50-page report. We work in English or Thai, and all paperwork is in English.</p></div></div></div></section>
+<section class="sec z-a"><div class="wrap"><div class="ab2-card ab2-card-lg ab2-approach">{ico("how")}<div><h3>Our approach</h3><p>Understand first, then work together. We learn how your business really runs before recommending anything. You get practical advice you can use, not a 50-page report. We work in English or Thai, and all paperwork is in English.</p></div></div></div></section>
 
 {closing()}'''
     write('about.html', page('about.html', 'about.html', 'about', m,
@@ -441,9 +503,10 @@ def contact():
              f'<li><span>Social</span><span class="ct-soc"><a href="https://www.linkedin.com/in/kevalin-kitiyanuphap-85b54170" target="_blank" rel="noopener">LinkedIn</a> <a href="https://www.instagram.com/borneastsolutions/" target="_blank" rel="noopener">Instagram</a> <a href="https://www.facebook.com/people/Born-East-Solutions/61596396041074/" target="_blank" rel="noopener">Facebook</a></span></li></ul>'
              '<p class="side-note">Any fees and scope of work are agreed before work begins. How we handle your details: <a href="privacy.html">Privacy Notice</a>.</p></aside>')
     main = re.sub(r'<aside class="side">.*?</aside>', lambda m_: aside, main, count=1, flags=re.S)
-    main = main.replace('<main>', '<main>\n' + TH_NOTE, 1)
+    main = autotag(main)
     h = h[:i] + main + h[j:]
     h = h.replace('<script defer="" src="contact.js?v=6"></script>', '<script>window.BORN_EAST_CHAT_ENDPOINT="https://born-east-chat.borneast.workers.dev";</script><script defer="" src="contact.js?v=7"></script>')
+    h = h.replace('<title>', '<title data-i18n="%s">' % k('v4_t_contact', TITLES_TH['contact.html']), 1)
     write('contact.html', post(h))
 
 # ================================================================ PRIVACY (brief v2 section 12)
@@ -512,4 +575,5 @@ if __name__ == '__main__':
 """)
     for f in ('business-planning.html', 'customer-experience.html', 'chat.js'):
         if os.path.exists(SITE + f): os.remove(SITE + f)
+    for t in sorted(MISSING): print('MISSING:', t)
     print('ok', len(TH))
