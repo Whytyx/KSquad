@@ -41,7 +41,7 @@ def footer_html(pfx=''):
         f'<a data-i18n="privacy_notice" href="{pfx}privacy.html">Privacy Notice</a><a href="https://www.linkedin.com/in/kevalin-kitiyanuphap-85b54170" target="_blank" rel="noopener">LinkedIn</a></div></div>'
         f'<div class="wrap ftr-b">© 2026 Born East Solutions.</div>'
         f'<div class="wrap"><p class="ftr-legal" data-i18n="{k("b2_ft_legal", "Born East Solutions เป็นชื่อทางการค้าของ Kevalin Kitiyanuphap เราให้บริการด้าน HR และการปฏิบัติตามกฎระเบียบ ไม่ใช่คำปรึกษาทางกฎหมาย เราไม่ใช่ทนายความ และไม่ให้คำปรึกษาเรื่องวีซ่าหรือการตรวจคนเข้าเมือง")}">Born East Solutions is a trading name of Kevalin Kitiyanuphap. We provide HR and compliance support, not legal advice. We are not solicitors, and we do not give immigration or visa advice.</p>'
-        f'<p class="ftr-legal">{PH("[ICO registration number, once registered]")}</p></div></footer>')
+        f'</div></footer>')
 A.footer_html = footer_html
 
 def page(name, src, cur, main, title, desc, tkey=None, dkey=None, pfx='', extra_js='', th_note=False):
@@ -460,8 +460,7 @@ def privacy():
          ('How long we keep it', '<p>We keep enquiries only as long as needed to deal with them, and delete them after 12 months. If you become a client, we keep your business records for 6 years to meet UK tax rules, then delete them. You can ask us to delete your data sooner at any time.</p>'),
          ('Your rights', '<p>Under UK data protection law you can ask to see, correct or delete your information, ask us to restrict how we use it, object to how we use it, and withdraw your consent at any time where we rely on consent. We reply within one month. We do not make decisions about you by automated means.</p>'),
          ('Complaints', '<p>If you are unhappy with how we handle your information, please contact us first so we can put it right. You can also complain to the Information Commissioner’s Office (ico.org.uk).</p>'),
-         ('Cookies', '<p>This website does not use advertising or tracking cookies. It stores your language choice (EN/TH) in your browser.</p>'),
-         ('ICO registration', '<p>' + PH('[ICO registration number, once the data protection fee is paid]') + '</p>')]
+         ('Cookies', '<p>This website does not use advertising or tracking cookies. It stores your language choice (EN/TH) in your browser.</p>')]
     body = ''.join(f'<h2>{a}</h2>{b}' for a, b in S)
     th = ('<section class="sec th-sum" lang="th"><div class="wrap prose"><h2>สรุปภาษาไทย</h2>'
           '<p>Kevalin Kitiyanuphap (ดำเนินธุรกิจในชื่อ Born East Solutions) เป็นผู้ดูแลข้อมูลส่วนบุคคลที่คุณส่งผ่านเว็บไซต์นี้ เราเก็บเฉพาะข้อมูลที่คุณกรอกในแบบฟอร์มติดต่อหรือแบบฟอร์มขอรายละเอียดราคา เช่น ชื่อ ชื่อร้าน อีเมล จำนวนพนักงาน และข้อความ เพื่อใช้ตอบกลับและส่งข้อมูลที่คุณขอเท่านั้น เราไม่ขายข้อมูลของคุณ</p>'
