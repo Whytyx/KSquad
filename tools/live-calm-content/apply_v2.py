@@ -438,7 +438,7 @@ def contact():
     aside = ('<aside class="side"><h2 class="side-h">Contact details</h2><ul class="ct-list">'
              '<li><span>Email</span><a href="mailto:hello@borneastsolutions.com">hello@borneastsolutions.com</a></li>'
              '<li><span>Area</span>London, UK</li>'
-             f'<li><span>Social</span><span class="ct-soc"><a href="https://www.linkedin.com/in/kevalin-kitiyanuphap-85b54170" target="_blank" rel="noopener">LinkedIn</a> {PH("[Instagram]")} {PH("[Facebook]")}</span></li></ul>'
+             f'<li><span>Social</span><span class="ct-soc"><a href="https://www.linkedin.com/in/kevalin-kitiyanuphap-85b54170" target="_blank" rel="noopener">LinkedIn</a> <a href="https://www.instagram.com/borneastsolutions/" target="_blank" rel="noopener">Instagram</a> <a href="https://www.facebook.com/people/Born-East-Solutions/61596396041074/" target="_blank" rel="noopener">Facebook</a></span></li></ul>'
              '<p class="side-note">Any fees and scope of work are agreed before work begins. How we handle your details: <a href="privacy.html">Privacy Notice</a>.</p></aside>')
     main = re.sub(r'<aside class="side">.*?</aside>', lambda m_: aside, main, count=1, flags=re.S)
     main = main.replace('<main>', '<main>\n' + TH_NOTE, 1)
